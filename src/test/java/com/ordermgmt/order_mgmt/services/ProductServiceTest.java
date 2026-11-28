@@ -1,6 +1,7 @@
 package com.ordermgmt.order_mgmt.services;
 
 import com.ordermgmt.order_mgmt.dto.ProductDto;
+import com.ordermgmt.order_mgmt.entities.Category;
 import com.ordermgmt.order_mgmt.entities.Product;
 import com.ordermgmt.order_mgmt.repositories.ProductRepo;
 import com.ordermgmt.order_mgmt.services.impl.ProductServiceImpl;
@@ -115,6 +116,84 @@ class ProductServiceTest {
         assertEquals(product, result);
 
         verify(productRepo, times(1)).findById(productId);
+    }
+
+    @Test
+    void shouldUpdateProductSuccessfully(){
+
+        // Arrange
+        Integer productId = 1;
+
+        Category existingCategory = new Category();
+        existingCategory.setCategoryId(1);
+        existingCategory.setCategoryName("Pipes");
+
+        Product existingProduct = new Product();
+        existingProduct.setName("Product A");
+        existingProduct.setPrice(1000);
+        existingProduct.setSelling_price(1200);
+        existingProduct.setStock_qty(100);
+        existingProduct.setDescription("XXX");
+        existingProduct.setCategory(existingCategory);
+
+
+        Category updateCategory = new Category();
+        updateCategory.setCategoryId(2);
+        updateCategory.setCategoryName("Basin");
+
+        Product updateProduct = new Product();
+        updateProduct.setName("Product B");
+        updateProduct.setPrice(1100);
+        updateProduct.setSelling_price(1300);
+        updateProduct.setStock_qty(90);
+        updateProduct.setDescription("ZZZ");
+        updateProduct.setCategory(updateCategory);
+
+        when(productRepo.findById(productId))
+                .thenReturn(Optional.of(existingProduct));
+
+        when(productRepo.save(existingProduct))
+                .thenReturn(existingProduct);
+
+        when(modelMapper.map(existingProduct, Product.class))
+                .thenReturn(existingProduct);
+
+        //Act
+        Product result = productService.editProduct(updateProduct, productId);
+
+        //Assert
+        assertNotNull(result);
+        assertEquals("Product B", result.getName());
+        assertEquals(1100, result.getPrice());
+        assertEquals(1300, result.getSelling_price());
+        assertEquals(90, result.getStock_qty());
+        assertEquals("ZZZ", result.getDescription());
+
+        assertNotNull(result.getCategory());
+        assertEquals(2, result.getCategory().getCategoryId());
+        assertEquals("Basin", result.getCategory().getCategoryName());
+
+        verify(productRepo, times(1)).findById(productId);
+        verify(productRepo, times(1)).save(existingProduct);
+    }
+
+    @Test
+    void shouldDeleteProduct(){
+
+        //Arrange
+        Integer productId = 1;
+
+        Product product = new Product();
+
+        when(productRepo.findById(productId))
+                .thenReturn(Optional.of(product));
+
+        //Act
+        productService.deleteProduct(productId);
+
+        //Assert
+        verify(productRepo, times(1)).findById(productId);
+        verify(productRepo, times(1)).delete(product);
     }
 
 }
