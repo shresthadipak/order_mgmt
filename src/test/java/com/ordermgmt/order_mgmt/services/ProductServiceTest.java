@@ -11,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +40,8 @@ class ProductServiceTest {
         Product savedProduct = new Product();
         Product responseProduct = new Product();
 
+        List<MultipartFile> productImages = List.of();
+
         // Mock ModelMapper's first mapping
         when(modelMapper.map(inputProduct, Product.class))
                 .thenReturn(mappedProduct);
@@ -52,7 +55,7 @@ class ProductServiceTest {
                 .thenReturn(responseProduct);
 
         // 2. Act: Execute actual service method
-        Product result = productService.addNewProduct(inputProduct);
+        Product result = productService.addNewProduct(inputProduct, productImages);
 
         // 3. Assert: Verify the result
         assertNotNull(result);

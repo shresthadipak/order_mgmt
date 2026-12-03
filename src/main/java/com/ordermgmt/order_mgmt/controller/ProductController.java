@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 
 @Controller
@@ -30,9 +33,10 @@ public class ProductController {
     }
 
     @PostMapping("/addProduct")
-    public String addProduct(@ModelAttribute("product")Product product){
+    public String addProduct(@ModelAttribute("product")Product product,
+                             @RequestParam("product_images") List<MultipartFile> productImages){
         //save a product data to db
-        productService.addNewProduct(product);
+        productService.addNewProduct(product, productImages);
         return "redirect:/product";
     }
 

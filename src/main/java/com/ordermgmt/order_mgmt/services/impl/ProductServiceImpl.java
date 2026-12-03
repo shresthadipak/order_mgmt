@@ -2,12 +2,18 @@ package com.ordermgmt.order_mgmt.services.impl;
 
 import com.ordermgmt.order_mgmt.dto.ProductDto;
 import com.ordermgmt.order_mgmt.entities.Product;
+import com.ordermgmt.order_mgmt.entities.ProductImage;
+import com.ordermgmt.order_mgmt.repositories.ProductImageRepo;
 import com.ordermgmt.order_mgmt.repositories.ProductRepo;
+import com.ordermgmt.order_mgmt.services.FileStorageService;
 import com.ordermgmt.order_mgmt.services.ProductService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ssl.SslProperties;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +26,12 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     private ProductRepo productRepo;
 
+    @Autowired
+    private FileStorageService fileStorageService;
+
+    @Autowired
+    private ProductImageRepo productImageRepo;
+
     @Override
     public List<ProductDto>  getAllProducts(){
         List<Product> allproducts = this.productRepo.findAllByOrderByProductIdDesc();
@@ -30,9 +42,31 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Product addNewProduct(Product product){
+    public Product addNewProduct(Product product, List<MultipartFile> productImages){
+        // 1. Map the product information
         Product productInfo = this.modelMapper.map(product, Product.class);
+
+        //2. Save the product
         Product newProduct = this.productRepo.save(productInfo);
+
+        // 3. prepare product images
+        List<ProductImage> imagesRecords = new ArrayList<>();
+
+        //4. upload multiple images
+        for(MultipartFile image: productImages){
+
+            String imagePath = fileStorageService.store(image, "products");
+
+            ProductImage productImage = new ProductImage();
+            productImage.setProduct(newProduct);
+            productImage.setImagePath(imagePath);
+
+            imagesRecords.add(productImage);
+        }
+
+        //5. Save image information in db
+        this.productImageRepo.saveAll(imagesRecords);
+
         return this.modelMapper.map(newProduct, Product.class);
     }
 

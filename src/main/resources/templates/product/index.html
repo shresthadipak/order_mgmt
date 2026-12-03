@@ -155,7 +155,7 @@
                     >
                         <div class="modal-dialog">
                             <div class="modal-content">
-                                <form method="post" th:action="@{/addProduct}" th:object="${product}">
+                                <form method="post" th:action="@{/addProduct}" th:object="${product}" enctype="multipart/form-data">
                                     <div class="modal-header">
                                         <h5 class="modal-title" id="modal-add-product-label">Add new product</h5>
                                         <button
@@ -233,9 +233,10 @@
                                             <input
                                                     type="file"
                                                     class="form-control"
+                                                    name="product_images"
                                                     id="product-image"
                                                     accept="image/jpeg,image/png,image/gif"
-                                                    required
+                                                    multiple
                                             />
                                         </div>
                                     </div>

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -30,7 +31,8 @@ public class APIController {
             @RequestParam("price") Integer price,
             @RequestParam("selling_price") Integer selling_price,
             @RequestParam("stock_qty") Integer stock_qty,
-            @RequestParam("description") String description
+            @RequestParam("description") String description,
+            @RequestParam("product_images") List<MultipartFile> productImages
     )
     {
         Product product = new Product();
@@ -40,7 +42,7 @@ public class APIController {
         product.setStock_qty(stock_qty);
         product.setDescription(description);
 
-        Product newProduct = this.productService.addNewProduct(product);
+        Product newProduct = this.productService.addNewProduct(product, productImages);
         return new ResponseEntity<Product>(newProduct, HttpStatus.CREATED);
     }
 

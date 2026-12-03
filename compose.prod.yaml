@@ -26,11 +26,13 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       LOG_DIR: /app/logs
+      APP_UPLOAD_DIR: /app/uploads
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
       - "./logs:/app/logs"
+      - "./uploads:/app/uploads"
 
 volumes:
   postgres_data:
