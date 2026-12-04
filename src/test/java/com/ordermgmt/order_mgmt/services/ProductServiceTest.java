@@ -3,6 +3,7 @@ package com.ordermgmt.order_mgmt.services;
 import com.ordermgmt.order_mgmt.dto.ProductDto;
 import com.ordermgmt.order_mgmt.entities.Category;
 import com.ordermgmt.order_mgmt.entities.Product;
+import com.ordermgmt.order_mgmt.repositories.ProductImageRepo;
 import com.ordermgmt.order_mgmt.repositories.ProductRepo;
 import com.ordermgmt.order_mgmt.services.impl.ProductServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,9 @@ class ProductServiceTest {
 
     @InjectMocks
     private ProductServiceImpl productService;
+
+    @Mock
+    private ProductImageRepo productImageRepo;
 
     @Test
     void shouldCreateProductSuccessfully(){
@@ -64,6 +68,7 @@ class ProductServiceTest {
         // verify method calls
         verify(modelMapper).map(inputProduct, Product.class);
         verify(productRepo).save(mappedProduct);
+        verify(productImageRepo).saveAll(anyList());
         verify(modelMapper).map(savedProduct, Product.class);
     }
 
