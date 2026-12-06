@@ -161,6 +161,20 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void deleteProduct(Integer productId){
         Product product = this.productRepo.findById(productId).orElseThrow();
+
+        //Get all product images
+        List<ProductImage> productImages = productImageRepo.findByProductProductId(productId);
+
+        // Delete selected existing images
+        for(ProductImage productImage: productImages){
+            // Delete physical file
+            fileStorageService.delete(productImage.getImagePath());
+
+            // Delete database record
+            productImageRepo.delete(productImage);
+        }
+
+        // Delete Product
         this.productRepo.delete(product);
     }
 
