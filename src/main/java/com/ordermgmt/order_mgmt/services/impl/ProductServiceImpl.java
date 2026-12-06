@@ -1,12 +1,14 @@
 package com.ordermgmt.order_mgmt.services.impl;
 
 import com.ordermgmt.order_mgmt.dto.ProductDto;
+import com.ordermgmt.order_mgmt.dto.ProductImageDto;
 import com.ordermgmt.order_mgmt.entities.Product;
 import com.ordermgmt.order_mgmt.entities.ProductImage;
 import com.ordermgmt.order_mgmt.repositories.ProductImageRepo;
 import com.ordermgmt.order_mgmt.repositories.ProductRepo;
 import com.ordermgmt.order_mgmt.services.FileStorageService;
 import com.ordermgmt.order_mgmt.services.ProductService;
+import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ssl.SslProperties;
@@ -14,7 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,6 +89,76 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public List<ProductImageDto> getProductImages(Integer productId){
+        List<ProductImage> productImages = productImageRepo.findByProductProductId(productId);
+
+        return productImages.stream()
+                .map(image ->
+                        this.modelMapper.map(image, ProductImageDto.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void editProductImage(Integer productId, List<MultipartFile> productImages, List<Long> deleteImageIds){
+        //Find the product image
+        Product product = productRepo.findById(productId)
+                .orElseThrow(() ->
+                        new RuntimeException("Product not found")
+                );
+
+        // Delete selected existing images
+        if(deleteImageIds != null){
+            for(Long imageId : deleteImageIds){
+                ProductImage productImage = productImageRepo.findById(imageId)
+                        .orElseThrow(() ->
+                                new RuntimeException("Product Image not found")
+                        );
+
+                //Make sure this image belongs to this product
+                if(!productImage.getProduct().getProductId().equals(productId)){
+                    throw new RuntimeException("Invalid Image");
+                }
+
+                // Delete physical file
+                fileStorageService.delete(productImage.getImagePath());
+
+                // Delete database record
+                productImageRepo.delete(productImage);
+            }
+        }
+
+        //prepare product images
+        List<ProductImage> imagesRecords = new ArrayList<>();
+
+        //upload new images
+        if(productImages != null){
+            for(MultipartFile file : productImages){
+
+                if(file == null || file.isEmpty()){
+                    continue;
+                }
+
+                //save physical file
+                String imagePath = fileStorageService.store(file, "products");
+
+                //create database record
+                ProductImage productImage = new ProductImage();
+                productImage.setProduct(product);
+                productImage.setImagePath(imagePath);
+
+                imagesRecords.add(productImage);
+            }
+        }
+
+        if(!imagesRecords.isEmpty()){
+            //Save image information in db
+            this.productImageRepo.saveAll(imagesRecords);
+        }
+
+    }
+
+    @Override
     public void deleteProduct(Integer productId){
         Product product = this.productRepo.findById(productId).orElseThrow();
         this.productRepo.delete(product);
@@ -94,5 +168,22 @@ public class ProductServiceImpl implements ProductService {
     public Product getProductById(Integer productId){
         Product product = this.productRepo.findById(productId).orElseThrow();
         return product;
+    }
+
+    @Override
+    public Map<Integer, String> getRandomProductImages(){
+        List<ProductImage> images =
+                productImageRepo.findRandomImagesForAllProducts();
+
+        Map<Integer, String> productImages = new HashMap<>();
+
+        for(ProductImage image : images){
+            productImages.put(
+                    image.getProduct().getProductId(),
+                    image.getImagePath()
+            );
+        }
+
+        return  productImages;
     }
 }

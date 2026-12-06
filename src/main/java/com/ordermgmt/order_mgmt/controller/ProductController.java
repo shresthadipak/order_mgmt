@@ -1,6 +1,8 @@
 package com.ordermgmt.order_mgmt.controller;
 
+import com.ordermgmt.order_mgmt.dto.ProductImageDto;
 import com.ordermgmt.order_mgmt.entities.Product;
+import com.ordermgmt.order_mgmt.entities.ProductImage;
 import com.ordermgmt.order_mgmt.services.CategoryService;
 import com.ordermgmt.order_mgmt.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,7 @@ public class ProductController {
         model.addAttribute("productList", productService.getAllProducts());
         model.addAttribute("categoryList", categoryService.getAllCategories());
         model.addAttribute("product", new Product());
+        model.addAttribute("productImages", productService.getRandomProductImages());
         return "product/index";
     }
 
@@ -51,6 +54,32 @@ public class ProductController {
         //update a product data of db
         Integer productId = product.getProductId();
         productService.editProduct(product, productId);
+        return "redirect:/product";
+    }
+
+    @GetMapping("/getProductImages/{productId}")
+    @ResponseBody
+    public List<ProductImageDto> getProductImages(@PathVariable Integer productId){
+        return productService.getProductImages(productId);
+    }
+
+    @PostMapping("/editProductImages")
+    public String editProductImages(
+            @RequestParam("productId") Integer productId,
+
+            @RequestParam(value = "product_images", required = false)
+            List<MultipartFile> productImages,
+
+            @RequestParam(value = "deleteImageIds", required = false)
+            List<Long> deleteImageIds
+    ) {
+
+        productService.editProductImage(
+                productId,
+                productImages,
+                deleteImageIds
+        );
+
         return "redirect:/product";
     }
 

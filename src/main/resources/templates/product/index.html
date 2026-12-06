@@ -61,6 +61,7 @@
                                             <thead>
                                             <tr>
                                                 <th>SNo.</th>
+                                                <th>Product Image</th>
                                                 <th>Product Name</th>
                                                 <th>CostPrice</th>
                                                 <th>Selling Price</th>
@@ -72,6 +73,13 @@
                                             <tbody>
                                                 <tr th:each="product, stat: ${productList}">
                                                     <td th:text="${stat.count}"></td>
+                                                    <td>
+                                                        <img th:if="${productImages[product.productId] != null}"
+                                                             th:src="@{'/uploads/' + ${productImages[product.productId]}}"
+                                                             width="70"
+                                                             height="70"
+                                                             style="object-fit: cover;">
+                                                    </td>
                                                     <td th:text="${product.name}"></td>
                                                     <td th:text="${product.price}"></td>
                                                     <td th:text="${product.selling_price}"></td>
@@ -88,6 +96,16 @@
                                                                     th:onclick="|getProductDetail('${product.productId}')|"
                                                             >
                                                                 <i class="bi bi-pencil" aria-hidden="true"> </i>
+                                                            </button>
+                                                            <button
+                                                                    type="button"
+                                                                    class="btn btn-outline-secondary"
+                                                                    aria-label="Edit Product Image"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#modal-edit-product-image"
+                                                                    th:onclick="|getProductImages('${product.productId}')|"
+                                                            >
+                                                                <i class="bi bi-image" aria-hidden="true"> </i>
                                                             </button>
                                                             <button
                                                                     type="button"
@@ -349,6 +367,56 @@
                     </div>
                     <!--end::Edit product Modal-->
 
+                    <!--begin::Edit Product Image-->
+                    <div
+                            class="modal fade"
+                            id="modal-edit-product-image"
+                            tabindex="-1"
+                            aria-labelledby="modal-edit-product-image-label"
+                            aria-hidden="true"
+                    >
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" th:action="@{/editProductImages}" enctype="multipart/form-data">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modal-edit-product-image-label">Edit Product Images</h5>
+                                    </div>
+
+                                    <input type="hidden"
+                                           name="productId"
+                                           id="editProductId">
+
+                                    <div class="modal-body">
+                                        <label class="form-label">Existing Images</label>
+                                        <div id="existingProductImages"
+                                             class="d-flex flex-wrap gap-3 mb-4">
+                                        </div>
+
+                                        <label for="edit-product-image" class="form-label">
+                                            Upload New Images
+                                        </label>
+
+                                        <input type="file"
+                                               class="form-control"
+                                               name="product_images"
+                                               id="edit-product-image"
+                                               accept="image/jpeg,image/png,image/gif"
+                                               multiple>
+
+                                        <div id="deletedImageInputs"></div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!--end::Edit Product Image-->
+
                     <!--begin::Delete product Modal-->
                     <div
                             class="modal fade"
@@ -426,6 +494,70 @@
         function getProductId(productId){
            $('#d-productId').val(productId);
            //alert(productId);
+        }
+
+        async function getProductImages(productId){
+            //alert(productId);
+            $('#editProductId').val(productId);
+            try{
+                const response = await fetch(`/getProductImages/${productId}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const productImagesData = await response.json();
+
+                //console.log(productImagesData);
+
+                const container = document.getElementById("existingProductImages");
+
+                container.innerHTML = "";
+
+                productImagesData.forEach(image => {
+
+                    const imageDiv = document.createElement("div");
+                    imageDiv.className = "position-relative";
+
+                    imageDiv.innerHTML = `
+                        <img src="/uploads/${image.imagePath}"
+                             width="70"
+                             height="70"
+                             class="rounded border"
+                             style="object-fit: cover;">
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm rounded-circle position-absolute"
+                                style="top: -8px; right: -8px; width: 23px; height: 23px; padding: 0;"
+                                onclick="removeProductImage(this, ${image.imageId})">
+                            &times;
+                        </button>
+                    `;
+
+                    container.appendChild(imageDiv);
+                });
+
+            }
+            catch (error){
+                console.error(error);
+                console.log("Couldn't found product images information!!!");
+            }
+        }
+
+        function removeProductImage(button, imageId) {
+
+            // Create hidden input to store the deleted image ID
+            const input = document.createElement("input");
+
+            input.type = "hidden";
+            input.name = "deleteImageIds";
+            input.value = imageId;
+
+            document.getElementById("deletedImageInputs")
+                .appendChild(input);
+
+            // Remove image from the modal display
+            button.parentElement.remove();
         }
 
         $("#deleteProduct").on('click', async function (){
