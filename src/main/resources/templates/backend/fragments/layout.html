@@ -69,7 +69,7 @@
     <!--begin::Accessibility Features-->
     <!-- Skip links will be dynamically added by accessibility.js -->
     <meta name="supported-color-schemes" content="light dark" />
-    <link rel="preload" th:href="@{/css/adminlte.css}" as="style" />
+    <link rel="preload" th:href="@{/backend/css/adminlte.css}" as="style" />
     <!--end::Accessibility Features-->
 
     <!--begin::Fonts-->
@@ -100,7 +100,7 @@
     <!--end::Third Party Plugin(Bootstrap Icons)-->
 
     <!--begin::Required Plugin(AdminLTE)-->
-    <link rel="stylesheet" href="/css/adminlte.css" />
+    <link rel="stylesheet" th:href="@{/backend/css/adminlte.css}" />
     <!--end::Required Plugin(AdminLTE)-->
 
     <!-- apexcharts -->
@@ -283,7 +283,7 @@
                 <li class="nav-item dropdown user-menu" th:fragment="session-info">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                         <img
-                                src="./assets/img/user2-160x160.jpg"
+                                th:src="@{/backend/assets/img/user2-160x160.jpg}"
                                 class="user-image rounded-circle shadow"
                                 alt="Alexander Pierce"
                         />
@@ -293,7 +293,7 @@
                         <!--begin::User Image-->
                         <li class="user-header text-bg-primary">
                             <img
-                                    src="./assets/img/user2-160x160.jpg"
+                                    th:src="@{/backend/assets/img/user2-160x160.jpg}"
                                     class="rounded-circle shadow"
                                     alt="Alexander Pierce"
                             />
@@ -326,10 +326,10 @@
         <!--begin::Sidebar Brand-->
         <div class="sidebar-brand">
             <!--begin::Brand Link-->
-            <a href="/" class="brand-link">
+            <a href="/static" class="brand-link">
                 <!--begin::Brand Image-->
                 <img
-                        src="/assets/img/AdminLTELogo.png"
+                        th:src="@{/backend/assets/img/AdminLTELogo.png}"
                         alt="AdminLTE Logo"
                         class="brand-image opacity-75 shadow"
                 />
@@ -369,7 +369,7 @@
                         id="navigation"
                 >
                     <li class="nav-item">
-                        <a href="/" class="nav-link active">
+                        <a href="/static" class="nav-link active">
                             <i class="nav-icon bi bi-speedometer"></i>
                             <p>Dashboard</p>
                         </a>
@@ -456,7 +456,7 @@
                 crossorigin="anonymous"
         ></script>
         <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-        <script src="/js/adminlte.js"></script>
+        <script th:src="@{/backend/js/adminlte.js}"></script>
         <!--end::Required Plugin(AdminLTE)-->
         <!--begin::OverlayScrollbars Configure-->
         <script>

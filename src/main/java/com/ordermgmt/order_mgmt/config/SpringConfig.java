@@ -13,10 +13,13 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SpringConfig {
 
     private static final String[] PUBLIC_PATH = {
+            "/",
             "/login",
             "/css/**",
             "/images/**",
             "/js/**",
+            "/frontend/**",
+            "/backend/**",
             "/error"
     };
 
@@ -29,7 +32,7 @@ public class SpringConfig {
         .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/", true)
+                .defaultSuccessUrl("/dashboard", true)
                 .permitAll()
         )
         .logout(logout -> logout

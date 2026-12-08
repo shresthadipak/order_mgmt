@@ -32,7 +32,7 @@ public class ProductController {
         model.addAttribute("categoryList", categoryService.getAllCategories());
         model.addAttribute("product", new Product());
         model.addAttribute("productImages", productService.getRandomProductImages());
-        return "product/index";
+        return "backend/product/index";
     }
 
     @PostMapping("/addProduct")

@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en">
   <!--begin::Head-->
-  <head th:replace="~{fragments/layout :: head}"></head>
+  <head th:replace="~{backend/fragments/layout :: head}"></head>
   <!--end::Head-->
   <!--begin::Body-->
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <!--begin::App Wrapper-->
     <div class="app-wrapper">
       <!--begin::Header-->
-      <nav th:replace="~{fragments/layout :: header}" class="app-header navbar navbar-expand bg-body"></nav>
+      <nav th:replace="~{backend/fragments/layout :: header}" class="app-header navbar navbar-expand bg-body"></nav>
       <!--end::Header-->
       <!--begin::Sidebar-->
-      <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+      <aside th:replace="~{backend/fragments/layout :: sidebar}"></aside>
       <!--end::Sidebar-->
       <!--begin::App Main-->
       <main class="app-main">
         <!--begin::App Content Header-->
-        <div th:replace="~{fragments/layout :: contentHeader}"></div>
+        <div th:replace="~{backend/fragments/layout :: contentHeader}"></div>
         <!--end::App Content Header-->
         <!--begin::App Content-->
         <div class="app-content">
@@ -71,7 +71,7 @@
       crossorigin="anonymous"
     ></script>
     <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-    <script src="./js/adminlte.js"></script>
+    <script th:src="@{/backend/js/adminlte.js}"></script>
     <!--end::Required Plugin(AdminLTE)-->
     <!--begin::OverlayScrollbars Configure-->
     <script>

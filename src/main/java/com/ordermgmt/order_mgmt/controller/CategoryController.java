@@ -19,7 +19,7 @@ public class CategoryController {
         model.addAttribute("pageTitle", "Category");
         model.addAttribute("categoryList", categoryService.getAllCategories());
         model.addAttribute("category", new Category());
-        return "category/index";
+        return "backend/category/index";
     }
 
     @PostMapping("/addCategory")

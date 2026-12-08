@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class DashboardController {
 
-    @GetMapping("/")
+    @GetMapping("/dashboard")
     public String dashboard(Model model, HttpSession session, Authentication authentication){
         model.addAttribute("pageTitle", "Dashboard");
-        return "dashboard";
+        return "backend/dashboard";
     }
 
 }

@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en">
 <!--begin::Head-->
-<head th:replace="~{fragments/layout :: head}"></head>
+<head th:replace="~{backend/fragments/layout :: head}"></head>
 <!--end::Head-->
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 <div class="app-wrapper">
-    <nav th:replace="~{fragments/layout :: header}" class="app-header navbar navbar-expand bg-body"></nav>
-    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <nav th:replace="~{backend/fragments/layout :: header}" class="app-header navbar navbar-expand bg-body"></nav>
+    <aside th:replace="~{backend/fragments/layout :: sidebar}"></aside>
     <main class="app-main">
-        <div th:replace="~{fragments/layout :: contentHeader}"></div>
+        <div th:replace="~{backend/fragments/layout :: contentHeader}"></div>
         <!--begin::App Content-->
         <div class="app-content">
             <!--begin::Container-->
@@ -289,8 +289,8 @@
         </div>
         <!--end::App Content-->
     </main>
-    <footer th:replace="~{fragments/layout :: footer}"></footer>
-    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+    <footer th:replace="~{backend/fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{backend/fragments/layout :: scripts}"></th:block>
 </div>
 <script>
     async function getCategoryDetail(categoryId){
