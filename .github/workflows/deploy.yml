@@ -50,10 +50,11 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/order_db
           SPRING_DATASOURCE_USERNAME: test_user
           SPRING_DATASOURCE_PASSWORD: test_password
+          JWT_SECRET: ${{ secrets.JWT_TEST_SECRET }}
         run: |
           chmod +x mvnw
           mkdir -p logs
-          ./mvnw -B test
+          ./mvnw -B clean verify
 
 #Step 5 - Build the Spring Boot Docker image using GitHub Actions
       - name: Set up Docker Buildx
