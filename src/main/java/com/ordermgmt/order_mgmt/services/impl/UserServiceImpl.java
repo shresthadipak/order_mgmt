@@ -23,6 +23,7 @@ public class UserServiceImpl implements UserDetailsService {
         return User.withUsername(users.getUsername())
                 .password(users.getPassword())
                 .disabled(!users.getActive())
+                .roles(users.getRole().name())
                 .build();
     }
 

@@ -1,6 +1,7 @@
 package com.ordermgmt.order_mgmt.config;
 
 import com.ordermgmt.order_mgmt.entities.Users;
+import com.ordermgmt.order_mgmt.enums.UserRole;
 import com.ordermgmt.order_mgmt.repositories.UsersRepo;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,7 @@ public class DataInitializer {
                 users.setUsername("Admin");
                 users.setPassword(passwordEncoder.encode("p@ssw0rd"));
                 users.setActive(true);
+                users.setRole(UserRole.ADMIN);
                 usersRepo.save(users);
             }
         };
